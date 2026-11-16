@@ -1,0 +1,65 @@
+---
+description: Use draw.io as the primary tool for architecture and flow diagrams
+alwaysApply: true
+---
+
+# Diagram Tooling
+
+Use draw.io as the required primary tool for system architecture diagrams, process flows, data flows, call flows, sequence flows, and validation diagrams.
+
+## Required workflow
+
+- Create or update an editable `.drawio` file as the source of truth.
+- Prefer draw.io native XML with clear swimlanes, grouped stages, labeled edges, and concrete component/module names.
+- When the draw.io desktop CLI is available, render the result to SVG or PNG and inspect the rendered output before handoff.
+- Keep the editable `.drawio` file and rendered output together under the project `docs/` directory when appropriate.
+- Distinguish data dependencies, schema-only imports, included submodules, changed modules, inverse dependencies, and runtime validation steps.
+- Preserve implementation detail: show the real call flow, module-selection logic, dependency roles, validation scope, and concrete constraints instead of collapsing them into generic boxes.
+- When a process has multiple execution branches, show each branch explicitly and label whether it validates the changed module, an inverse-dependency module, or only reads dependency data.
+
+## Box colors (mandatory — do not pick at random)
+
+Semantic meaning lives in **at most three** fill/stroke pairs on **boxes**. Swimlane chrome and title text are not extra “colors.”
+
+### Rules
+
+- Choose the roles **before** placing boxes. Every colored box must match the legend (or the subtitle one-liner).
+- Use **only** the hex pairs in the table below for semantic boxes. Do **not** use draw.io defaults (blue, red, purple, cyan, amber, “success green”) to decorate steps, modules, or lanes.
+- Do **not** encode meaning with inline HTML colors (`<span style='color:#…'>`) when a box fill already carries the role.
+- When the user asks to **align colors**, change `fillColor` / `strokeColor` and legend text only — **do not** redraw layout or swap diagram structure.
+- If any semantic color appears, add a **legend** and a short subtitle: `Grey = … · Green = … · Orange = …` (omit Green when the diagram uses two roles only).
+
+### Canonical pairs (exact hex)
+
+| Role | fillColor | strokeColor | Use for |
+|------|-----------|-------------|---------|
+| **Grey — common / default** | `#f1f5f9` | `#64748b` | Shared path; unchanged data (still validated in full mode); pipeline; skipped under incremental; notes that are not a separate semantic branch |
+| **Green — scope** | `#dcfce7` | `#16a34a` | Incremental **ROOT** / revalidated subtree; **create/replace-only** column in fork diagrams |
+| **Orange — accent / delete / edit** | `#fff7ed` | `#ea580c` | **Delete-only** column in fork diagrams; edited leaf or changed branch; CHANGED-module walk and constraint boxes in full-validation diagrams |
+
+**Swimlane headers** (not a fourth semantic role): `fillColor=#f8fafc`, `strokeColor=#64748b`.
+
+**Edges:** default `#1f2937`; branch labels may use `#16a34a` (create/replace) or `#ea580c` (delete) when the fork diagram labels a fork.
+
+### By diagram family (XGS incremental / full validation docs)
+
+| Family | Box colors allowed | Orange means | Green means |
+|--------|-------------------|--------------|-------------|
+| Add/modify vs delete fork | grey + green + orange | Delete-only steps | Create/replace-only steps |
+| Full validation tree scope | grey + orange only | Changed path + edited leaf | — |
+| Sysrepo full-validation flow (`full_validation_diagram`, `full-validation-system`, `module-full-validation`) | grey + orange only | `MOD_INFO_CHANGED`, CHANGED module validation, constraint row on the edit | — |
+| Incremental design core / fallback | grey + green (+ orange if delete branch shown) | Same as fork | ROOT / incremental scope |
+
+Reference files: `docs/incremental-validation-add-modify-delete-fork.drawio`, `docs/module-full-validation-tree-scope.drawio`, `docs/full_validation_diagram.drawio`.
+
+### Python generators
+
+New or updated generators should map box styles to **`sr` (grey), `scope` (green), `extra` (orange)** only — same hex as the table. Do not introduce new palette keys (`ly`, `bad`, `note`, per-module blues) in new diagrams.
+
+## Tool policy
+
+1. Use draw.io Desktop or its CLI.
+2. Use Mermaid only when draw.io is unavailable or the user explicitly requests Mermaid.
+3. Do not generate Archify, Excalidraw, or other alternate rendered diagrams for the same architecture unless the user explicitly requests that format.
+
+Do not replace an editable draw.io deliverable with a static image. If rendering is unavailable, still provide the valid `.drawio` source and state that rendering could not be verified.

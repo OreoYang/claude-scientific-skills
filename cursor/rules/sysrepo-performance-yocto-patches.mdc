@@ -1,0 +1,52 @@
+---
+description: Regenerate Yocto device-patches (libyang, sysrepo, meta-xpon bundle) from the product worktrees
+globs: "**/sysrepo_performance/**"
+alwaysApply: false
+---
+
+# sysrepo_performance Yocto patch sync
+
+The delivery artifact is **`yocto/device-patches/meta-xpon-incremental-validation.patch`**. It is applied on the build
+server with `cd <meta-xpon> && git apply -p1 meta-xpon-incremental-validation.patch`. It embeds the libyang `0001` and
+sysrepo `0004` patches and the two bbappend lines, so it must always match the current libyang and sysrepo branches.
+
+## When to run
+
+- After **any commit** on `libyang-3.9.13` (`Oreo/incremental-stale-index-3.9.13`) or `sysrepo-3.7.11`
+  (`Oreo/incremental-validation-3.7.11`), before telling the user the patches are ready.
+- When you **commit or push** `sysrepo_performance`, or change `yocto/device-patches/`,
+  `scripts/scale_cfg/INCREMENTAL_VALIDATION.md` or incremental-validation delivery docs.
+
+## How
+
+1. Commit the libyang and sysrepo work first. The squash is `base..HEAD`, so uncommitted work would be missing. The script
+   stops if tracked files are modified, if untracked files exist under `src/`, `tests/` or `CMakeLists.txt`, or if the
+   branch does not start with `Oreo/`.
+
+2. Run it from the repo root (defaults: `~/works/private/libyang-3.9.13`, `~/works/private/sysrepo-3.7.11`,
+   `~/works/repo/vcmos/meta-xpon`):
+
+   ```bash
+   ./yocto/sync_incremental_validation_patches.sh
+   ```
+
+   The bundle is built from `META_XPON_BASE` in a throw-away index. It needs **no commit in meta-xpon** and does not touch
+   its working tree. If `META_XPON_DIR` is missing the script **fails**; it never skips the bundle silently.
+   `SYNC_META_XPON_TREE=1` also copies the two patch files into the meta-xpon working tree.
+
+3. Require every check line to print `ok` (the script exits non-zero otherwise):
+   - each commit `base..HEAD` is listed in the cover letter and the patch body equals `git diff base..HEAD` (nothing missing)
+   - each squash applies to a clean archive of its base (`efe43e37`, `1b720b19`)
+   - the bundle applies to a clean meta-xpon `cbb2a43` and embeds the current libyang and sysrepo patches
+
+4. Commit **together** in `sysrepo_performance` (when the user asks for a commit):
+   - `yocto/device-patches/libyang-incremental-validation.patch`
+   - `yocto/device-patches/sysrepo-incremental-validation.patch`
+   - `yocto/device-patches/meta-xpon-incremental-validation.patch`
+   - `yocto/device-patches/APPLY.txt` (squash tip SHAs)
+   - the mirrors `yocto/libyang/0001-*.patch` and `yocto/sysrepo/0004-*.patch`
+
+5. Do **not** hand-edit squashed patch bodies; regenerate from the product worktrees. Cover letters are
+   **product-delivery** text (recipe pin, branch, install path, pairing), not design or API write-ups.
+
+Override paths with env vars: `LIBYANG_DIR`, `SYSREPO_DIR`, `META_XPON_DIR`, `LIBYANG_BASE`, `SYSREPO_BASE`, `META_XPON_BASE`.

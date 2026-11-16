@@ -1,5 +1,5 @@
 ---
-description: Confluence wiki update workflow — concise technical docs, ASCII diagrams, preserve TOC; debug/runbook how-tos (step purpose + Expand scripts); use when editing Atlassian/Confluence pages or writing 执行手册.
+description: Confluence wiki update workflow — concise technical docs, draw.io-first diagrams, preserve TOC; debug/runbook how-tos (step purpose + Expand scripts); use when editing Atlassian/Confluence pages or writing 执行手册.
 alwaysApply: false
 ---
 
@@ -53,16 +53,36 @@ h2/h3  N. Title
 - Storage XML: `ac:name="expand"` wrapping `ac:name="code"`.
 - One Expand per script. Do not leave a second copy of the same script in the open body.
 
-## Diagrams (required when explaining architecture or RX/TX paths)
+## Diagrams and visual explanations (required when they clarify the subject)
 
-Include **both** where applicable:
+Prefer a diagram, flow chart, decision graph, decision table, state diagram, sequence diagram, or another visual representation whenever it communicates the relationship more clearly than paragraphs. Use prose for context, assumptions, and conclusions; do not describe a graph in several paragraphs when the graph can show it directly.
 
-| Type | Use for |
+| Visual form | Use for |
 |------|---------|
-| **System block** | Components, pools, cross-process fan-out |
-| **Flow / decision** | Branches, drop points, counters (`msg_too_many_auto`, etc.) |
+| **System block / architecture** | Components, pools, process boundaries, cross-process fan-out |
+| **Flow / decision chart** | Branches, validation paths, drop points, counters (`msg_too_many_auto`, etc.) |
+| **Decision table / graph** | Many conditions, classification rules, or combinations that are hard to follow in prose |
+| **State / sequence diagram** | Lifecycle transitions, callbacks, request/response timing, and event order |
+| **Table** | Compact comparisons, field checks, outcomes, or a decision matrix |
 
-### Preferred: ASCII in `{code}` macro (reliable on Vecima)
+### First choice: draw.io
+
+- Use an editable **draw.io** diagram as the default for architecture, data flow, call flow, state, sequence, process, and decision diagrams.
+- Keep the source `.drawio` file with the working material when possible; publish a readable PNG/SVG or a Confluence-supported attachment for the page.
+- Use draw.io containers, swimlanes, explicit decision branches, legends, and color hierarchy to make ownership and flow obvious.
+- Prefer one focused diagram per relationship or flow. Split an overloaded diagram into overview and detail views.
+- Validate the diagram before publishing: no overlaps, clipped labels, ambiguous arrows, or edges crossing unrelated nodes.
+
+### Other formats
+
+- Use another diagram style when it is clearer or better supported for the audience: Excalidraw for informal whiteboards, Mermaid for small source-controlled flows, Archify for polished architecture views, or an image/SVG when the page only needs a static figure.
+- Choose the simplest visual form that preserves the important relationships. A table is better than a crowded diagram; a diagram is better than a long list of arrows in prose.
+- If an editable draw.io source cannot be attached or rendered reliably, publish a PNG/SVG and keep the source next to the working document.
+
+### Confluence compatibility
+
+- Prefer an attached or embedded draw.io export over raw XML in the page body.
+- If attachments or image rendering are unavailable, use a Confluence `code` macro with a compact ASCII fallback:
 
 Match existing pages on `~Oreo.Yang` space:
 
@@ -70,14 +90,9 @@ Match existing pages on `~Oreo.Yang` space:
 - Monospace box-drawing (`│`, `├─`, `└─`, `+---+`) or simple arrows
 - Label: `h4` above each block (e.g. “System view”, “RX allocation flow”)
 
-### Avoid: `macro-diagram` (Mermaid)
+- Avoid new `macro-diagram` (Mermaid) macros unless the user confirms the Confluence extension works on the target page.
 
-Shows **“Error loading the extension!”** on this instance (pre-existing). Do not add new `macro-diagram` unless user confirms the app is fixed.
-
-### Fallback
-
-- Confluence **table** for simple pipelines
-- PNG/SVG from [mermaid.live](https://mermaid.live) only if user wants pretty figures and accepts manual upkeep
+The ASCII form is a compatibility fallback, not the default visual format.
 
 ## Preserve on edit
 
